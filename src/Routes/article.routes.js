@@ -6,11 +6,12 @@ const {
     updateArticleById,
     deleteArticleById
 } = require('../Controllers/article.Controller');
+const validateArticlePost = require('../Validators/validateArticlePost');
 
 const router = express.Router();
 
 //POST articles Endpoint
-router.post('/articles', postArticle);
+router.post('/articles', validateArticlePost, postArticle);
 
 
 //GET all articles

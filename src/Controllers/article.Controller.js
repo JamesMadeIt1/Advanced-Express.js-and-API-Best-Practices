@@ -3,23 +3,11 @@ const ArticleModel = require('../Models/article.Models');
 
 //POST Article controller
 const postArticle =async(req ,res ,next) => {
-
-    const articleSchema = Joi.object({
-        Title: Joi.string().min(5).required(),
-        Content : Joi.string().min(20).required(),
-        Author : Joi.string().optional().min(2).default('Guest'),
-    });
-
-    const {value ,error} = articleSchema.validate(req.body);
-
-    if(error){
-         return res.status(400).json('Please provide a valid Title and Content');}
-
     try {
-        const articles = new ArticleModel(value);
+        const articles = new ArticleModel(req.validatedArticle);
         await articles.save();
 
-        return res.status(200).json({
+        return res.status(201).json({
             message: "Article created",
             data: articles
         })

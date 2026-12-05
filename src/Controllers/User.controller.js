@@ -1,23 +1,10 @@
 const userModel = require('../Models/user.model');
-const Joi = require('joi');
 const jwt = require('jsonwebtoken');
-const { hashPassword, comparePassword } = require('../Authentication/Auth');
+const { hashPassword, comparePassword } = require('../Utils/bcrypt');
 
 const registerUser = async (req, res, next) => {
-    const registerSchema = Joi.object({
-        Name: Joi.string().min(2).required(),
-        Email: Joi.string().email().required(),
-        Password: Joi.string().min(6).required()
-    });
-
     try {
-        const { error } = registerSchema.validate(req.body);
-
-        if (error) {
-            return res.status(400).json({ message: error.details[0].message });
-        }
-
-        const { Name, Email, Password } = req.body;
+        const { Name, Email, Password } = req.validatedUser;
 
         const existingUser = await userModel.findOne({ Email });
         if (existingUser) {
@@ -43,19 +30,8 @@ const registerUser = async (req, res, next) => {
 };
 
 const logInUser = async (req, res, next) => {
-    const logInSchema = Joi.object({
-        Email: Joi.string().email().required(),
-        Password: Joi.string().min(6).required()
-    });
-
     try {
-        const { error } = logInSchema.validate(req.body);
-
-        if (error) {
-            return res.status(400).json({ message: error.details[0].message });
-        }
-
-        const { Email, Password } = req.body;
+        const { Email, Password } = req.validatedUser;
         const user = await userModel.findOne({ Email });
 
         if (!user) {
@@ -69,7 +45,7 @@ const logInUser = async (req, res, next) => {
 
         const token = jwt.sign(
             { userId: user._id, name: user.Name },
-            process.env.JWT_SECRET || 'default_secret',
+            process.env.JWT_SECRET,
             { expiresIn: '7d' }
         );
 
